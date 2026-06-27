@@ -1,0 +1,353 @@
+{% if section.blocks.size > 0 %}
+<div class="anb-bar" style="
+  --anb-bg: {{ section.settings.bg_color }};
+  --anb-text: {{ section.settings.text_color }};
+  --anb-link: {{ section.settings.link_color }};
+  --anb-height: {{ section.settings.bar_height }}px;
+  --anb-font-size: {{ section.settings.font_size }}px;
+  --anb-speed: {{ section.settings.transition_speed }}ms;
+  --anb-pause: {{ section.settings.autoplay_speed | times: 1000 }}ms;
+">
+  <div class="anb-inner">
+
+    {%- if section.settings.show_close -%}
+      <button class="anb-close" data-anb-close aria-label="Close announcement">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M1 1L13 13M13 1L1 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </button>
+    {%- endif -%}
+
+    <div class="anb-slider" data-anb-slider>
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'announcement' -%}
+          <div class="anb-slide{% if forloop.first %} is-active{% endif %}" data-anb-slide {{ block.shopify_attributes }}>
+            {%- if block.settings.link != blank -%}
+              <a href="{{ block.settings.link }}" class="anb-text anb-text--link">
+                {%- if block.settings.icon != blank -%}
+                  <span class="anb-icon">{{ block.settings.icon }}</span>
+                {%- endif -%}
+                {{ block.settings.text }}
+              </a>
+            {%- else -%}
+              <p class="anb-text">
+                {%- if block.settings.icon != blank -%}
+                  <span class="anb-icon">{{ block.settings.icon }}</span>
+                {%- endif -%}
+                {{ block.settings.text }}
+              </p>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+
+    {%- if section.blocks.size > 1 and section.settings.show_arrows -%}
+      <div class="anb-nav">
+        <button class="anb-nav-btn" data-anb-prev aria-label="Previous">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </button>
+        <button class="anb-nav-btn" data-anb-next aria-label="Next">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+      </div>
+    {%- endif -%}
+
+  </div>
+</div>
+{%- endif -%}
+
+<style>
+.anb-bar {
+  background-color: var(--anb-bg);
+  color: var(--anb-text);
+  height: var(--anb-height);
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  z-index: 100;
+}
+
+.anb-inner {
+  width: 100%;
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 48px;
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+}
+
+.anb-slider {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.anb-slide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translateX(100%);
+  opacity: 0;
+  transition:
+    transform var(--anb-speed) cubic-bezier(0.4, 0, 0.2, 1),
+    opacity var(--anb-speed) cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+.anb-slide.is-active {
+  transform: translateX(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.anb-slide.is-leaving {
+  transform: translateX(-100%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.anb-slide.is-entering-from-left {
+  transform: translateX(-100%);
+}
+
+.anb-text {
+  font-size: var(--anb-font-size);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-align: center;
+  color: var(--anb-text);
+  margin: 0;
+  padding: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  line-height: 1;
+}
+
+.anb-text--link {
+  text-decoration: none;
+  color: var(--anb-link);
+  transition: opacity 0.2s ease;
+}
+
+.anb-text--link:hover {
+  opacity: 0.75;
+}
+
+.anb-icon {
+  font-style: normal;
+  line-height: 1;
+}
+
+.anb-nav {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.anb-nav-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--anb-text);
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.6;
+  transition: opacity 0.2s ease;
+  line-height: 0;
+}
+
+.anb-nav-btn:hover {
+  opacity: 1;
+}
+
+.anb-close {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--anb-text);
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.5;
+  transition: opacity 0.2s ease;
+  line-height: 0;
+}
+
+.anb-close:hover {
+  opacity: 1;
+}
+
+.anb-bar.is-hidden {
+  display: none;
+}
+</style>
+
+<script>
+(function () {
+  const bar = document.querySelector('.anb-bar');
+  if (!bar) return;
+
+  const slides = Array.from(bar.querySelectorAll('[data-anb-slide]'));
+  if (slides.length <= 1) return;
+
+  let current = 0;
+  let autoplayTimer = null;
+  const pauseMs = parseInt(getComputedStyle(bar).getPropertyValue('--anb-pause')) || 4000;
+
+  function goTo(next, direction) {
+    if (next === current) return;
+
+    const currentSlide = slides[current];
+    const nextSlide = slides[next];
+
+    if (direction === 'next') {
+      nextSlide.classList.remove('is-entering-from-left');
+      nextSlide.style.transform = 'translateX(100%)';
+    } else {
+      nextSlide.classList.add('is-entering-from-left');
+      nextSlide.style.transform = 'translateX(-100%)';
+    }
+    nextSlide.style.opacity = '0';
+
+    nextSlide.getBoundingClientRect();
+
+    currentSlide.classList.remove('is-active');
+    currentSlide.classList.add('is-leaving');
+    if (direction === 'next') {
+      currentSlide.style.transform = 'translateX(-100%)';
+    } else {
+      currentSlide.style.transform = 'translateX(100%)';
+    }
+    currentSlide.style.opacity = '0';
+
+    nextSlide.style.transform = 'translateX(0)';
+    nextSlide.style.opacity = '1';
+    nextSlide.classList.add('is-active');
+
+    setTimeout(function () {
+      currentSlide.classList.remove('is-leaving');
+      currentSlide.style.transform = '';
+      currentSlide.style.opacity = '';
+      nextSlide.classList.remove('is-entering-from-left');
+      nextSlide.style.transform = '';
+      nextSlide.style.opacity = '';
+    }, parseInt(getComputedStyle(bar).getPropertyValue('--anb-speed')) || 500);
+
+    current = next;
+  }
+
+  function nextSlide() {
+    goTo((current + 1) % slides.length, 'next');
+  }
+
+  function prevSlide() {
+    goTo((current - 1 + slides.length) % slides.length, 'prev');
+  }
+
+  function startAutoplay() {
+    stopAutoplay();
+    autoplayTimer = setInterval(nextSlide, pauseMs);
+  }
+
+  function stopAutoplay() {
+    if (autoplayTimer) clearInterval(autoplayTimer);
+  }
+
+  const prevBtn = bar.querySelector('[data-anb-prev]');
+  const nextBtn = bar.querySelector('[data-anb-next]');
+
+  if (prevBtn) prevBtn.addEventListener('click', function () {
+    stopAutoplay();
+    prevSlide();
+    startAutoplay();
+  });
+
+  if (nextBtn) nextBtn.addEventListener('click', function () {
+    stopAutoplay();
+    nextSlide();
+    startAutoplay();
+  });
+
+  const closeBtn = bar.querySelector('[data-anb-close]');
+  if (closeBtn) closeBtn.addEventListener('click', function () {
+    stopAutoplay();
+    bar.classList.add('is-hidden');
+  });
+
+  bar.addEventListener('mouseenter', stopAutoplay);
+  bar.addEventListener('mouseleave', startAutoplay);
+
+  startAutoplay();
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Announcement Bar",
+  "tag": "section",
+  "class": "section-announcement-bar",
+  "settings": [
+    { "type": "header", "content": "Appearance" },
+    { "type": "color", "id": "bg_color", "label": "Background color", "default": "#1A1A1A" },
+    { "type": "color", "id": "text_color", "label": "Text color", "default": "#FFFFFF" },
+    { "type": "color", "id": "link_color", "label": "Link color", "default": "#FFFFFF" },
+    { "type": "range", "id": "bar_height", "label": "Bar height (px)", "min": 32, "max": 80, "step": 2, "default": 44 },
+    { "type": "range", "id": "font_size", "label": "Font size (px)", "min": 10, "max": 20, "step": 1, "default": 13 },
+    { "type": "header", "content": "Behavior" },
+    { "type": "range", "id": "autoplay_speed", "label": "Time per message (seconds)", "min": 2, "max": 10, "step": 1, "default": 4 },
+    { "type": "range", "id": "transition_speed", "label": "Slide animation speed (ms)", "min": 200, "max": 800, "step": 50, "default": 450 },
+    { "type": "checkbox", "id": "show_arrows", "label": "Show prev/next arrows", "default": true },
+    { "type": "checkbox", "id": "show_close", "label": "Show close button", "default": false }
+  ],
+  "blocks": [
+    {
+      "type": "announcement",
+      "name": "Announcement",
+      "settings": [
+        { "type": "text", "id": "text", "label": "Message", "default": "Free shipping on orders over ₹999" },
+        { "type": "text", "id": "icon", "label": "Icon / Emoji (optional)", "default": "🚚" },
+        { "type": "url", "id": "link", "label": "Link (optional)" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Announcement Bar",
+      "blocks": [
+        { "type": "announcement", "settings": { "text": "Free shipping on orders over ₹999", "icon": "🚚" } },
+        { "type": "announcement", "settings": { "text": "Use code SAVE10 for 10% off", "icon": "🏷️" } },
+        { "type": "announcement", "settings": { "text": "New arrivals every week", "icon": "✨" } }
+      ]
+    }
+  ]
+}
+{% endschema %}
